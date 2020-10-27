@@ -74,9 +74,9 @@ uint32 checksum
 
 There's also a difference in the first packet received from the rest. The first one will have more informations like the operation system used, protocol version, dat, spr and pic signatures.
 
-#### First packet
+### First packet
 
-The first packet (when we make the connection) is different from others. It contains information about a 
+The first packet (when we make the connection) is different from others. It contains information about 
 
 It's the first received packet structure:
 ```cpp
@@ -95,7 +95,7 @@ uint8  x                -- zero byte, unknown
 string rsa              -- the next 128 bytes are RSA string encoded in utf-8 table
 ```
 
-#### Xtea and RSA
+### Xtea and RSA
 
 _Lack of information_
 
