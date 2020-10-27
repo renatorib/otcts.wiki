@@ -22,7 +22,7 @@ Ok. Introducted. Let's start.
 
 ## Packets
 
-Client and server send packets each other over TCP connection. Each packet is a sequence of bytes. We need to "decodify" those packets to understand the message. Generally, the first bytes (in this case, is just the first one) tells to the other side what kind of message it is. We will call it "operation code". Then, to understand the next bytes we need prior knowledge of each operation code to find out what each proceeding byte means, otherwise it is just random numbers. For example, in a packet message from client to server, if the first byte is 120 (`0x78`), it means that a player has tried to throw some item somewhere. The next 5 bytes are the "from" position. The origin of the item. Two bytes for the X, two bytes for the Y and one byte for the Z. Then, the next two bytes represent the clientId, and next byte the stackpos of the item player had been thrown. The next 5 bytes are the "to" position. Where the player threw the item. And finally, the last byte tells the count of the item, because the player can take a stack of 100 gold and throw only 50 to another sqm, for example.
+Client and server send packets each other over TCP connection. Each packet is a sequence of bytes. We need to "decodify" those packets to understand the message. Generally, the first byte/bytes (after decrypting RSA, extracting headers, etc) tells to the other side what kind of message it is. We will call it "operation code". Then, to understand the next bytes we need prior knowledge of each operation code to find out what each proceeding byte means, otherwise it is just random numbers. For example, in a packet message from client to server, if the first byte is 120 (`0x78`), it means that a player has tried to throw some item somewhere. The next 5 bytes are the "from" position. The origin of the item. Two bytes for the X, two bytes for the Y and one byte for the Z. Then, the next two bytes represent the clientId, and next byte the stackpos of the item player had been thrown. The next 5 bytes are the "to" position. Where the player threw the item. And finally, the last byte tells the count of the item, because the player can take a stack of 100 gold and throw only 50 to another sqm, for example.
 So we have this structure to the throw action:
 
 ```
@@ -39,7 +39,7 @@ uint8  count
 ```
 
 Ah, nice. Now we are able to understand what to do when server receive this message:
-(this example ignores the headers bytes) 
+(this example ignores the headers bytes and assumes it is decrypted) 
 ```cpp
 <Buffer 78 00 64 00 64 07 0b d7 01 00 64 00 65 07 02>
 ```
@@ -67,13 +67,16 @@ One thing I didn't mention is that before the "body bytes", there are some "head
 ```cpp
 uint16 packetSize
 uint32 checksum
-uint8  protocolId
 -- the rest of the bytes is the body
 ```
 
 `packetSize` disregards itself in the count. So if you receive a message with 407 bytes, it will say 405 as this info is stored in 2 bytes.
 
 There's also a difference in the first packet received from the rest. The first one will have more informations like the operation system used, protocol version, dat, spr and pic signatures.
+
+#### First packet
+
+The first packet (when we make the connection) is different from others. It contains information about a 
 
 It's the first received packet structure:
 ```cpp
@@ -88,9 +91,13 @@ uint32 protocolVersion
 uint32 datSignature
 uint32 sprSignature
 uint32 picSignature
-uint8  x                -- zero byte, unknow
+uint8  x                -- zero byte, unknown
 string rsa              -- the next 128 bytes are RSA string encoded in utf-8 table
 ```
+
+#### Xtea and RSA
+
+_Lack of information_
 
 ## Operation Codes for client->server
 
